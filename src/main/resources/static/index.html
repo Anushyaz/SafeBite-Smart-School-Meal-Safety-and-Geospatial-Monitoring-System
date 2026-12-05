@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeBite Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="gov-bar"><div><img class="gov-emblem" src="safebite-logo.svg" alt="SafeBite logo"><strong>SafeBite</strong><span>School Meal Safety and Monitoring Authority</span></div><div class="gov-actions"><span>Chennai Region</span><button id="openLogin">Official login</button></div></div>
+  <aside class="sidebar">
+    <div class="brand"><img class="brand-mark" src="safebite-logo.svg" alt="SafeBite"><div><strong>SafeBite</strong><small>Meal Safety Portal</small></div></div>
+    <nav>
+      <button class="nav-item active" data-view="overview"><span>▦</span><b>Overview</b></button>
+      <button class="nav-item" data-view="reports"><span>◫</span><b>Food reports</b></button>
+      <button class="nav-item" data-view="alerts"><span>◉</span><b>Alerts</b><i id="navAlertBadge">0</i></button>
+      <button class="nav-item" data-view="schools"><span>⌂</span><b>Schools</b></button>
+      <button class="nav-item" data-view="guidelines"><span>◇</span><b>Safety guidance</b></button>
+      <button class="nav-item" data-view="about"><span>i</span><b>About SafeBite</b></button>
+    </nav>
+    <div class="district"><span>Monitoring area</span><strong>Chennai Region</strong></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><p class="eyebrow">Food safety operations</p><h1>Overview</h1></div>
+      <div class="header-actions">
+        <span class="live"><i></i> Live monitoring</span>
+        <button class="icon-button notification-button" id="openAlerts" title="Notification center">♢<span id="alertBadge">0</span></button>
+        <button class="primary" id="openReport">+ New report</button>
+      </div>
+    </header>
+
+    <section class="content">
+      <section class="page-view active-view" id="view-overview">
+      <div class="stats" id="stats">
+        <article><div class="stat-icon total">◉</div><div><span>Total reports</span><strong id="totalCount">0</strong></div></article>
+        <article><div class="stat-icon safe">✓</div><div><span>Safe meals</span><strong id="safeCount">0</strong></div></article>
+        <article><div class="stat-icon spoiled">!</div><div><span>Spoiled meals</span><strong id="spoiledCount">0</strong></div></article>
+        <article><div class="stat-icon review">◷</div><div><span>Under review</span><strong id="reviewCount">0</strong></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel map-panel">
+          <div class="panel-header"><div><p class="eyebrow">Geospatial view</p><h2>School safety map</h2></div><button class="icon-button" id="fitMap" title="Fit all markers">⌖</button></div>
+          <div id="map"></div>
+          <div class="map-legend"><span><i class="dot safe-dot"></i>Safe</span><span><i class="dot spoiled-dot"></i>Spoiled</span><span><i class="dot review-dot"></i>Review</span></div>
+        </section>
+
+        <section class="panel activity-panel">
+          <div class="panel-header"><div><p class="eyebrow">Latest activity</p><h2>Recent reports</h2></div></div>
+          <div class="filters" id="filters">
+            <button class="filter active" data-status="ALL">All</button>
+            <button class="filter" data-status="SAFE">Safe</button>
+            <button class="filter" data-status="SPOILED">Spoiled</button>
+          </div>
+          <div class="report-list" id="reportList"></div>
+        </section>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="panel-header"><div><p class="eyebrow">District register</p><h2>Meal report log</h2></div>
+          <div class="table-actions"><input id="searchReports" type="search" placeholder="Search school or meal"><select id="caseFilter"><option value="ALL">All cases</option><option value="REPORTED">Reported</option><option value="VERIFIED">Verified</option><option value="RESOLVED">Resolved</option></select><button class="secondary" id="exportCsv">Export CSV</button></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>School</th><th>Meal</th><th>Status</th><th>District</th><th>Case status</th><th>Reported</th></tr></thead><tbody id="reportTable"></tbody></table></div>
+      </section>
+      </section>
+
+      <section class="page-view" id="view-reports">
+        <div class="page-heading"><div><p class="eyebrow">District register</p><h2>Food report history</h2></div><button class="primary" id="openReportFromPage">+ New report</button></div>
+        <section class="panel register-panel"><div class="panel-header"><div><p class="eyebrow">All submissions</p><h2>Search and track reports</h2></div></div>
+          <div class="register-tools"><input id="pageSearchReports" type="search" placeholder="Search school, meal or district"><select id="pageStatusFilter"><option value="ALL">All conditions</option><option value="SAFE">Safe</option><option value="SPOILED">Spoiled</option><option value="REVIEW">Pending verification</option></select><select id="pageCaseFilter"><option value="ALL">All cases</option><option value="REPORTED">Reported</option><option value="VERIFIED">Verified</option><option value="RESOLVED">Resolved</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>School</th><th>Meal</th><th>Condition</th><th>District</th><th>Case status</th><th>Reported</th><th></th></tr></thead><tbody id="fullReportTable"></tbody></table></div>
+        </section>
+      </section>
+
+      <section class="page-view" id="view-alerts">
+        <div class="page-heading"><div><p class="eyebrow">Priority response</p><h2>Active alerts</h2></div></div>
+        <div class="alert-summary"><article><span>Open alerts</span><strong id="openAlertCount">0</strong></article><article><span>Affected schools</span><strong id="affectedSchoolCount">0</strong></article><article><span>Unresolved cases</span><strong id="unresolvedCount">0</strong></article></div>
+        <section class="panel register-panel"><div class="panel-header"><div><p class="eyebrow">Notification center</p><h2>Requires official action</h2></div></div><div id="pageAlertList" class="page-alert-list"></div></section>
+      </section>
+
+      <section class="page-view" id="view-schools">
+        <div class="page-heading"><div><p class="eyebrow">Institution directory</p><h2>Schools under monitoring</h2></div></div>
+        <div class="school-toolbar"><input id="schoolSearch" type="search" placeholder="Search by school or district"><span id="schoolCount">0 schools</span></div>
+        <div id="schoolGrid" class="school-grid"></div>
+      </section>
+
+      <section class="page-view" id="view-guidelines">
+        <div class="page-heading"><div><p class="eyebrow">Public safety guidance</p><h2>Meal safety standards</h2></div></div>
+        <div class="guideline-grid"><article><span>01</span><h3>Inspection timing</h3><p>Record meal condition before service and capture temperature, appearance and packaging observations.</p></article><article><span>02</span><h3>Spoilage response</h3><p>Stop distribution, isolate the affected batch and report it immediately for official verification.</p></article><article><span>03</span><h3>Evidence and remarks</h3><p>Add clear remarks and maintain a factual inspection history for follow-up and resolution.</p></article><article><span>04</span><h3>Escalation</h3><p>Spoiled or unresolved meals generate an active alert for district officials and administrators.</p></article></div>
+      </section>
+
+      <section class="page-view" id="view-about">
+        <div class="about-hero"><p class="eyebrow">SafeBite programme</p><h2>Protecting school communities through timely food monitoring</h2><p>SafeBite connects school staff, district officials and government administrators in a transparent meal-safety reporting system.</p></div>
+        <div class="about-grid"><article><h3>Our purpose</h3><p>Detect affected meals early, provide geographic context and help officials resolve reports with traceable inspection records.</p></article><article><h3>Who can use it</h3><p>School staff submit reports, officials verify and resolve cases, and administrators oversee users and monitoring operations.</p></article><article><h3>Responsible reporting</h3><p>Submit factual observations, avoid personal data, and use the remarks field for the details needed for inspection.</p></article></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="reportDialog">
+    <form id="reportForm" method="dialog">
+      <div class="dialog-header"><div><p class="eyebrow">Field update</p><h2>Add meal report</h2></div><button type="button" class="icon-button" id="closeReport" title="Close">×</button></div>
+      <label>School name<input name="schoolName" required placeholder="Enter school name"></label>
+      <div class="form-row"><label>District<input name="district" required placeholder="District"></label><label>Meal<input name="mealName" required placeholder="Meal served"></label></div>
+      <label>Status<select name="status" required><option value="SAFE">Safe</option><option value="SPOILED">Spoiled</option><option value="REVIEW">Under review</option></select></label>
+      <label>Reported by<input name="reportedBy" required placeholder="Inspector name"></label>
+      <label>Remarks<textarea name="remarks" rows="3" placeholder="Describe the issue or observations"></textarea></label>
+      <div class="form-row"><label>Latitude<input name="latitude" type="number" step="any" required value="13.0827"></label><label>Longitude<input name="longitude" type="number" step="any" required value="80.2707"></label></div>
+      <button class="primary form-submit" type="submit">Submit report</button>
+    </form>
+  </dialog>
+
+  <dialog id="alertsDialog">
+    <div class="dialog-header alert-header"><div><p class="eyebrow">High priority</p><h2>Notification center</h2></div><button type="button" class="icon-button" id="closeAlerts" title="Close">×</button></div>
+    <div id="alertList" class="alert-list"></div>
+  </dialog>
+
+  <dialog id="loginDialog">
+    <form id="loginForm">
+      <div class="dialog-header"><div><p class="eyebrow">Secure access</p><h2>Role login</h2></div><button type="button" class="icon-button" id="closeLogin" title="Close">×</button></div>
+      <label>Username<input name="username" required placeholder="admin, staff, or official"></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="primary form-submit" type="submit">Sign in</button>
+      <p class="demo-roles">Use credentials provisioned for your role.</p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog"><div id="reportDetail"></div></dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
